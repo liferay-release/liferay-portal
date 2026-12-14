@@ -678,12 +678,12 @@ public class PatcherBuildUtil {
 				PatcherConfiguration.class, companyId);
 
 		if (Validator.isNumber(supportTicket)) {
-			return patcherConfiguration.helpCenterURL() +
+			return PatcherUtil.getWebURL(patcherConfiguration.helpCenterURL()) +
 				StringPool.FORWARD_SLASH + supportTicket;
 		}
 
-		return patcherConfiguration.jiraBrowseURL() + StringPool.FORWARD_SLASH +
-			supportTicket;
+		return PatcherUtil.getWebURL(patcherConfiguration.jiraBrowseURL()) +
+			StringPool.FORWARD_SLASH + supportTicket;
 	}
 
 	public static boolean hasEquivalentPatcherBuild(
