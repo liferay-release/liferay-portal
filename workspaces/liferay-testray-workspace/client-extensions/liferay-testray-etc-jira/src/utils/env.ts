@@ -8,7 +8,6 @@ import {config} from 'dotenv';
 config();
 
 const {
-	APP_DEBUG_CACHE_ROUTER = '/cache',
 	JIRA_API_BASE_URL,
 	JIRA_APP_FIELD_ID_QA_TEST_NAME,
 	JIRA_APP_FIELD_ID_QA_TEST_SCORE,
@@ -35,7 +34,6 @@ const {
 } = process.env;
 
 export {
-	APP_DEBUG_CACHE_ROUTER,
 	JIRA_API_BASE_URL,
 	JIRA_APP_FIELD_ID_QA_TEST_NAME,
 	JIRA_APP_FIELD_ID_QA_TEST_SCORE,

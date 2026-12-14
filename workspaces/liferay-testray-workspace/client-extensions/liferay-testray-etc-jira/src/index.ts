@@ -8,9 +8,8 @@ import Express from 'express';
 import morgan from 'morgan';
 
 import actions from './actions';
-import Cache from './lib/Cache';
 import logger from './lib/Logger';
-import {APP_DEBUG_CACHE_ROUTER, PORT} from './utils/env';
+import {PORT} from './utils/env';
 
 const app = Express();
 
@@ -23,8 +22,6 @@ const {
 	updateTickets,
 } = actions;
 
-const cacheInstance = Cache.getInstance();
-
 app.use(Express.json());
 app.use(Express.text());
 app.use(morgan('dev'));
@@ -33,12 +30,6 @@ app.use(cors());
 app.get('/', (request, response) =>
 	response.send('Testray LXC Jira Integration')
 );
-
-app.get(APP_DEBUG_CACHE_ROUTER, (request, response) => {
-	logger.debug(cacheInstance);
-
-	response.send(JSON.stringify([...cacheInstance.cache]));
-});
 
 app.get('/jira/preauthorize/:userId', (request, response) => {
 	preauthorize(
