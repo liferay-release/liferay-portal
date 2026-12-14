@@ -390,7 +390,7 @@ public class PatcherFixUtil {
 			ConfigurationProviderUtil.getCompanyConfiguration(
 				PatcherConfiguration.class, patcherFix.getCompanyId());
 
-		sb.append(patcherConfiguration.githubURL());
+		sb.append(PatcherUtil.getWebURL(patcherConfiguration.githubURL()));
 
 		sb.append(StringPool.SLASH);
 
