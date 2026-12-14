@@ -7,7 +7,6 @@ package com.liferay.osb.patcher.web.internal.display.context;
 
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItem;
 import com.liferay.frontend.taglib.clay.servlet.taglib.util.DropdownItemListBuilder;
-import com.liferay.osb.patcher.configuration.PatcherConfiguration;
 import com.liferay.osb.patcher.constants.PatcherBuildConstants;
 import com.liferay.osb.patcher.constants.WorkflowConstants;
 import com.liferay.osb.patcher.model.PatcherBuild;
@@ -48,12 +47,10 @@ import java.util.List;
 public class PatcherFixBuildsDisplayContext {
 
 	public PatcherFixBuildsDisplayContext(
-		HttpServletRequest httpServletRequest,
-		PatcherConfiguration patcherConfiguration, RenderRequest renderRequest,
+		HttpServletRequest httpServletRequest, RenderRequest renderRequest,
 		RenderResponse renderResponse) {
 
 		_httpServletRequest = httpServletRequest;
-		_patcherConfiguration = patcherConfiguration;
 		_renderRequest = renderRequest;
 		_renderResponse = renderResponse;
 
@@ -138,15 +135,8 @@ public class PatcherFixBuildsDisplayContext {
 				patcherBuild.getStatus() ==
 					WorkflowConstants.STATUS_BUILD_COMPLETE,
 			dropdownItem -> {
-				String downloadPath = PatcherBuildUtil.getDownloadPath(
-					patcherBuild.getFileName());
-
-				String hotfixURL =
-					_patcherConfiguration.patcherBuildDownloadURL() + "/" +
-						downloadPath;
-
-				dropdownItem.setHref(hotfixURL);
-
+				dropdownItem.setHref(
+					PatcherBuildUtil.getDownloadURL(patcherBuild));
 				dropdownItem.setIcon("download");
 				dropdownItem.setLabel(
 					LanguageUtil.get(_httpServletRequest, "download"));
@@ -313,7 +303,6 @@ public class PatcherFixBuildsDisplayContext {
 	private final HttpServletRequest _httpServletRequest;
 	private String _keywords;
 	private SearchContainer<PatcherBuild> _patcherBuildSearchContainer;
-	private final PatcherConfiguration _patcherConfiguration;
 	private Long _patcherFixId;
 	private Long _patcherProjectVersionId;
 	private PortletURL _portletURL;

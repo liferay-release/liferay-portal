@@ -345,8 +345,11 @@ public class PatcherBuildUtil {
 			ConfigurationProviderUtil.getCompanyConfiguration(
 				PatcherConfiguration.class, patcherBuild.getCompanyId());
 
-		return patcherConfiguration.patcherBuildDownloadURL() +
-			StringPool.SLASH + getDownloadPath(patcherBuild.getFileName());
+		String patcherBuildDownloadURL = PatcherUtil.getWebURL(
+			patcherConfiguration.patcherBuildDownloadURL());
+
+		return patcherBuildDownloadURL + StringPool.SLASH +
+			getDownloadPath(patcherBuild.getFileName());
 	}
 
 	public static List<PatcherBuild> getEquivalentPatcherBuilds(

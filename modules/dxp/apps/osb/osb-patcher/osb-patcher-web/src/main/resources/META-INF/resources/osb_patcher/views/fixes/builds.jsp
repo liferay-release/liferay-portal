@@ -8,7 +8,7 @@
 <%@ include file="/osb_patcher/views/init.jsp" %>
 
 <%
-PatcherFixBuildsDisplayContext patcherFixBuildsDisplayContext = new PatcherFixBuildsDisplayContext(request, patcherConfiguration, renderRequest, renderResponse);
+PatcherFixBuildsDisplayContext patcherFixBuildsDisplayContext = new PatcherFixBuildsDisplayContext(request, renderRequest, renderResponse);
 
 List<PatcherBuild> patcherBuilds = PatcherBuildLocalServiceUtil.getPatcherFixPatcherBuilds(patcherFixBuildsDisplayContext.getPatcherFixId());
 %>
@@ -82,7 +82,7 @@ List<PatcherBuild> patcherBuilds = PatcherBuildLocalServiceUtil.getPatcherFixPat
 
 		<liferay-ui:search-container-column-text
 			cssClass="nobr"
-			href='<%= patcherConfiguration.patcherBuildDownloadURL() + "/" + PatcherBuildUtil.getDownloadPath(patcherBuild.getFileName()) %>'
+			href="<%= PatcherBuildUtil.getDownloadURL(patcherBuild) %>"
 			name="hotfix"
 			target="_blank"
 			value="<%= PatcherBuildUtil.isCompleteReadyOrReleased(patcherBuild) ? PatcherBuildUtil.getLiferayHotfixFileName(patcherBuild.getFileName()) : StringPool.BLANK %>"

@@ -34,6 +34,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.DigesterUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.Http;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Time;
@@ -169,6 +170,16 @@ public class PatcherUtil {
 
 	public static List<String> getTokens(String name) {
 		return ListUtil.fromArray(StringUtil.split(name));
+	}
+
+	public static String getWebURL(String url) {
+		if (StringUtil.startsWith(url, Http.HTTP_WITH_SLASH) ||
+			StringUtil.startsWith(url, Http.HTTPS_WITH_SLASH)) {
+
+			return url;
+		}
+
+		return StringPool.BLANK;
 	}
 
 	public static boolean isPatcherProjectVersionName(String name) {
