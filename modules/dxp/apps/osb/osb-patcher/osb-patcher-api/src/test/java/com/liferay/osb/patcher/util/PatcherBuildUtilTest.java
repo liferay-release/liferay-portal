@@ -113,4 +113,62 @@ public class PatcherBuildUtilTest {
 		}
 	}
 
+	@Test
+	public void testGetSupportTicketURL() throws Exception {
+		try (MockedStatic<ConfigurationProviderUtil>
+				configurationProviderUtilMockedStatic = Mockito.mockStatic(
+					ConfigurationProviderUtil.class)) {
+
+			PatcherConfiguration patcherConfiguration = Mockito.mock(
+				PatcherConfiguration.class);
+
+			Mockito.when(
+				patcherConfiguration.helpCenterURL()
+			).thenReturn(
+				"https://help.liferay.com/requests"
+			);
+
+			Mockito.when(
+				patcherConfiguration.jiraBrowseURL()
+			).thenReturn(
+				"https://liferay.atlassian.net/browse"
+			);
+
+			long companyId = RandomTestUtil.randomLong();
+
+			configurationProviderUtilMockedStatic.when(
+				() -> ConfigurationProviderUtil.getCompanyConfiguration(
+					PatcherConfiguration.class, companyId)
+			).thenReturn(
+				patcherConfiguration
+			);
+
+			Assert.assertEquals(
+				"https://help.liferay.com/requests/12345",
+				PatcherBuildUtil.getSupportTicketURL(companyId, "12345"));
+			Assert.assertEquals(
+				"https://liferay.atlassian.net/browse/LPP-12345",
+				PatcherBuildUtil.getSupportTicketURL(companyId, "LPP-12345"));
+
+			Mockito.when(
+				patcherConfiguration.helpCenterURL()
+			).thenReturn(
+				"ftp://help.liferay.com/requests"
+			);
+
+			Mockito.when(
+				patcherConfiguration.jiraBrowseURL()
+			).thenReturn(
+				"ftp://liferay.atlassian.net/browse"
+			);
+
+			Assert.assertEquals(
+				"/12345",
+				PatcherBuildUtil.getSupportTicketURL(companyId, "12345"));
+			Assert.assertEquals(
+				"/LPP-12345",
+				PatcherBuildUtil.getSupportTicketURL(companyId, "LPP-12345"));
+		}
+	}
+
 }
