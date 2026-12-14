@@ -5,13 +5,20 @@
 
 package com.liferay.osb.patcher.util;
 
+import com.liferay.osb.patcher.configuration.PatcherConfiguration;
+import com.liferay.osb.patcher.model.PatcherBuild;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import org.junit.Assert;
 import org.junit.ClassRule;
 import org.junit.Rule;
 import org.junit.Test;
+
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
 /**
  * @author Michael Prigge
@@ -50,6 +57,60 @@ public class PatcherBuildUtilTest {
 	public void testGetDownloadPathWhenFileNameIsNull() {
 		Assert.assertEquals(
 			StringPool.BLANK, PatcherBuildUtil.getDownloadPath(null));
+	}
+
+	@Test
+	public void testGetDownloadURL() throws Exception {
+		try (MockedStatic<ConfigurationProviderUtil>
+				configurationProviderUtilMockedStatic = Mockito.mockStatic(
+					ConfigurationProviderUtil.class)) {
+
+			PatcherBuild patcherBuild = Mockito.mock(PatcherBuild.class);
+
+			PatcherConfiguration patcherConfiguration = Mockito.mock(
+				PatcherConfiguration.class);
+
+			Mockito.when(
+				patcherConfiguration.patcherBuildDownloadURL()
+			).thenReturn(
+				"https://liferay.com/downloads"
+			);
+
+			long companyId = RandomTestUtil.randomLong();
+
+			configurationProviderUtilMockedStatic.when(
+				() -> ConfigurationProviderUtil.getCompanyConfiguration(
+					PatcherConfiguration.class, companyId)
+			).thenReturn(
+				patcherConfiguration
+			);
+
+			Mockito.when(
+				patcherBuild.getCompanyId()
+			).thenReturn(
+				companyId
+			);
+
+			Mockito.when(
+				patcherBuild.getFileName()
+			).thenReturn(
+				"liferay/hotfix/liferay-dxp.zip"
+			);
+
+			Assert.assertEquals(
+				"https://liferay.com/downloads/liferay/liferay-dxp.zip",
+				PatcherBuildUtil.getDownloadURL(patcherBuild));
+
+			Mockito.when(
+				patcherConfiguration.patcherBuildDownloadURL()
+			).thenReturn(
+				"ftp://liferay.com/downloads"
+			);
+
+			Assert.assertEquals(
+				"/liferay/liferay-dxp.zip",
+				PatcherBuildUtil.getDownloadURL(patcherBuild));
+		}
 	}
 
 }
