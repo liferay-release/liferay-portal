@@ -9,26 +9,27 @@ import ClayPanel from '@clayui/panel';
 import classNames from 'classnames';
 import DOMPurify from 'dompurify';
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {useLocation} from 'react-router-dom';
 import Loading from '~/components/Loading';
 import {useCaseResultsChart} from '~/hooks/useCaseResultsChart';
-import {safeJSONParse} from '~/util';
-
-import {useLocation} from 'react-router-dom';
-
 import fetcher from '~/services/fetcher';
+import {safeJSONParse} from '~/util';
 
 import JiraLink from '../../../../components/JiraLink';
 import Container from '../../../../components/Layout/Container';
 import QATable from '../../../../components/Table/QATable';
+import SearchBuilder from '../../../../core/SearchBuilder';
 import {useTotalTestCasesByTestrayBuild} from '../../../../hooks/data/useCaseResultGroupBy';
 import useIssuesFound from '../../../../hooks/data/useIssuesFound';
 import i18n from '../../../../i18n';
-import {TestrayBuild, TestrayBuildSummary, TestrayTask} from '../../../../services/rest';
+import {
+	TestrayBuild,
+	TestrayBuildSummary,
+	TestrayTask,
+} from '../../../../services/rest';
 import {formatUTCDate} from '../../../../util/date';
 import {getDonutLegend} from '../../../../util/graph';
 import BuildAlertBar from './BuildAlertBar';
-
-import SearchBuilder from '../../../../core/SearchBuilder';
 
 type BuildOverviewProps = {
 	testrayBuild: TestrayBuild;
@@ -37,91 +38,104 @@ type BuildOverviewProps = {
 };
 
 const BuildOverview: React.FC<BuildOverviewProps> = ({testrayBuild}) => {
-	const [testrayBuildSummary, setTestrayBuildSummary] = useState<TestrayBuildSummary>({
-        caseResultBlocked: testrayBuild.caseResultBlocked,
-        caseResultFailed: testrayBuild.caseResultFailed,
-        caseResultIncomplete: testrayBuild.caseResultIncomplete,
-        caseResultPassed: testrayBuild.caseResultPassed,
-        caseResultTestFix: testrayBuild.caseResultTestFix,
-        caseResultUntested: testrayBuild.caseResultUntested,
-    });
+	const [testrayBuildSummary, setTestrayBuildSummary] =
+		useState<TestrayBuildSummary>({
+			caseResultBlocked: testrayBuild.caseResultBlocked,
+			caseResultFailed: testrayBuild.caseResultFailed,
+			caseResultIncomplete: testrayBuild.caseResultIncomplete,
+			caseResultPassed: testrayBuild.caseResultPassed,
+			caseResultTestFix: testrayBuild.caseResultTestFix,
+			caseResultUntested: testrayBuild.caseResultUntested,
+		});
 
-    const { search } = useLocation();
+	const {search} = useLocation();
 
 	useEffect(() => {
-    const searchParams = new URLSearchParams(search);
-    const filter = searchParams.get('filter');
+		const searchParams = new URLSearchParams(search);
+		const filter = searchParams.get('filter');
 
-    if (!filter) {
-        setTestrayBuildSummary({
-            caseResultBlocked: testrayBuild.caseResultBlocked || 0,
-            caseResultFailed: testrayBuild.caseResultFailed || 0,
-            caseResultIncomplete: testrayBuild.caseResultIncomplete || 0,
-            caseResultPassed: testrayBuild.caseResultPassed || 0,
-            caseResultTestFix: testrayBuild.caseResultTestFix || 0,
-            caseResultUntested: testrayBuild.caseResultUntested || 0,
-        });
-        return;
-    }
+		if (!filter) {
+			setTestrayBuildSummary({
+				caseResultBlocked: testrayBuild.caseResultBlocked || 0,
+				caseResultFailed: testrayBuild.caseResultFailed || 0,
+				caseResultIncomplete: testrayBuild.caseResultIncomplete || 0,
+				caseResultPassed: testrayBuild.caseResultPassed || 0,
+				caseResultTestFix: testrayBuild.caseResultTestFix || 0,
+				caseResultUntested: testrayBuild.caseResultUntested || 0,
+			});
 
-    const filterJSON = safeJSONParse(filter);
-    const testrayTeamIds = filterJSON?.testrayTeamIds;
+			return;
+		}
 
-    if (!Array.isArray(testrayTeamIds) || testrayTeamIds.length === 0) {
-        return;
-    }
+		const filterJSON = safeJSONParse(filter);
+		const testrayTeamIds = filterJSON?.testrayTeamIds;
 
-    const resetSummary = {
-        caseResultBlocked: 0,
-        caseResultFailed: 0,
-        caseResultIncomplete: 0,
-        caseResultPassed: 0,
-        caseResultTestFix: 0,
-        caseResultUntested: 0,
-    };
-    setTestrayBuildSummary(resetSummary);
+		if (!Array.isArray(testrayTeamIds) || !testrayTeamIds.length) {
+			return;
+		}
 
-    const fetchSummary = async () => {
-        const searchBuilder = new SearchBuilder();
-        const teamFilter = searchBuilder
-            .eq('r_buildToBuildSummary_c_buildId', testrayBuild.id)
-            .and()
-            .in('r_teamToBuildSummary_c_teamId', testrayTeamIds)
-            .build();
+		const resetSummary = {
+			caseResultBlocked: 0,
+			caseResultFailed: 0,
+			caseResultIncomplete: 0,
+			caseResultPassed: 0,
+			caseResultTestFix: 0,
+			caseResultUntested: 0,
+		};
+		setTestrayBuildSummary(resetSummary);
 
-        try {
-            const response = await fetcher(`/buildsummaries?filter=${teamFilter}`);
-            const items = response?.items || [];
+		const fetchSummary = async () => {
+			const searchBuilder = new SearchBuilder();
+			const teamFilter = searchBuilder
+				.eq('r_buildToBuildSummary_c_buildId', testrayBuild.id)
+				.and()
+				.in('r_teamToBuildSummary_c_teamId', testrayTeamIds)
+				.build();
 
-            if (items.length === 0) {
-                return;
-            }
+			try {
+				const response = await fetcher(
+					`/buildsummaries?filter=${teamFilter}`
+				);
+				const items = response?.items || [];
 
-            const keys: (keyof TestrayBuildSummary)[] = [
-                'caseResultBlocked', 'caseResultFailed', 'caseResultIncomplete',
-                'caseResultPassed', 'caseResultTestFix', 'caseResultUntested'
-            ];
-            const buildSummaryTotal = items.reduce((acc: TestrayBuildSummary, item: any) => {
-    			keys.forEach((key) => {
-        			const currentValue = Number(acc[key]) || 0;
-        			const newValue = Number(item[key]) || 0;
+				if (!items.length) {
+					return;
+				}
 
-        			acc[key] = currentValue + newValue;
-    			});
+				const keys: (keyof TestrayBuildSummary)[] = [
+					'caseResultBlocked',
+					'caseResultFailed',
+					'caseResultIncomplete',
+					'caseResultPassed',
+					'caseResultTestFix',
+					'caseResultUntested',
+				];
+				const buildSummaryTotal = items.reduce(
+					(acc: TestrayBuildSummary, item: any) => {
+						keys.forEach((key) => {
+							const currentValue = Number(acc[key]) || 0;
+							const newValue = Number(item[key]) || 0;
 
-    			return acc;
-			}, { ...resetSummary });
+							acc[key] = currentValue + newValue;
+						});
 
-            setTestrayBuildSummary(buildSummaryTotal);
-        } catch (error) {
-			console.error(error);
-        }
-    };
+						return acc;
+					},
+					{...resetSummary}
+				);
 
-    fetchSummary();
-}, [search, testrayBuild.id]);
+				setTestrayBuildSummary(buildSummaryTotal);
+			}
+			catch (error) {
+				console.error(error);
+			}
+		};
 
-	const totalTestCasesGroup = useTotalTestCasesByTestrayBuild(testrayBuildSummary);
+		fetchSummary();
+	}, [search, testrayBuild.id]);
+
+	const totalTestCasesGroup =
+		useTotalTestCasesByTestrayBuild(testrayBuildSummary);
 	const {chart, entity, loading} = useCaseResultsChart({
 		buildId: testrayBuild.id,
 	});
@@ -312,10 +326,14 @@ const BuildOverview: React.FC<BuildOverviewProps> = ({testrayBuild}) => {
 									}}
 									legend={{show: false}}
 									onafterinit={() => {
-										const testrayTotalMetricsGraphLegend = document.getElementById('testrayTotalMetricsGraphLegend');
+										const testrayTotalMetricsGraphLegend =
+											document.getElementById(
+												'testrayTotalMetricsGraphLegend'
+											);
 
 										if (testrayTotalMetricsGraphLegend) {
-											testrayTotalMetricsGraphLegend.innerHTML = '';
+											testrayTotalMetricsGraphLegend.innerHTML =
+												'';
 										}
 
 										getDonutLegend(ref.current, {
