@@ -132,7 +132,16 @@ const BuildOverview: React.FC<BuildOverviewProps> = ({testrayBuild}) => {
 		};
 
 		fetchSummary();
-	}, [search, testrayBuild.id]);
+	}, [
+		search,
+		testrayBuild.caseResultBlocked,
+		testrayBuild.caseResultFailed,
+		testrayBuild.caseResultIncomplete,
+		testrayBuild.caseResultPassed,
+		testrayBuild.caseResultTestFix,
+		testrayBuild.caseResultUntested,
+		testrayBuild.id,
+	]);
 
 	const totalTestCasesGroup =
 		useTotalTestCasesByTestrayBuild(testrayBuildSummary);
