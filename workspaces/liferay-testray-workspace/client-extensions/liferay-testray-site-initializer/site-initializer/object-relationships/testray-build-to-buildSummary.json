@@ -4,7 +4,7 @@
 		"en-US": "Testray Build Summary"
 	},
 	"name": "buildToBuildSummary",
-	"objectDefinitionId1": "[$OBJECT_DEFINITION_ID:Build]",
+	"objectDefinitionId1": "[$OBJECT_DEFINITION_ID:Build$]",
 	"objectDefinitionId2": "[$OBJECT_DEFINITION_ID:BuildSummary$]",
 	"objectDefinitionName2": "BuildSummary",
 	"type": "oneToMany"
