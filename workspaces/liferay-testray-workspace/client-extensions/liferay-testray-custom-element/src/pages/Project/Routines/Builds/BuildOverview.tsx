@@ -7,6 +7,7 @@ import ClayChart from '@clayui/charts';
 import ClayIcon from '@clayui/icon';
 import ClayPanel from '@clayui/panel';
 import classNames from 'classnames';
+import DOMPurify from 'dompurify';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import Loading from '~/components/Loading';
 import {useCaseResultsChart} from '~/hooks/useCaseResultsChart';
@@ -172,7 +173,9 @@ const BuildOverview: React.FC<BuildOverviewProps> = ({testrayBuild}) => {
 							value: (
 								<div
 									dangerouslySetInnerHTML={{
-										__html: testrayBuild?.description,
+										__html: DOMPurify.sanitize(
+											testrayBuild?.description ?? ''
+										),
 									}}
 								/>
 							),
